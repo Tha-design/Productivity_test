@@ -3,12 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <title>แบบประเมิน Productivity – JMAC Style (Mobile)</title>
+  <title>แบบประเมิน Productivity – JMAC (EmailJS อีเมลปลายทางอัตโนมัติ)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- html2canvas for PNG capture -->
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root { --primary: #0B4EDB; --accent: #16A34A; --highlight: #F59E0B; --bg: #F6F8FC; --text: #0F172A; --muted: #64748B; --card: #FFFFFF; --danger: #EF4444; --bar-bg: #E5E7EB; }
@@ -18,35 +17,29 @@
     .header { text-align: center; padding: 16px 8px; background: linear-gradient(135deg, #0B4EDB 0%, #2563eb 45%, #0ea5e9 100%); color: #fff; border-radius: 16px; }
     .header h1 { font-size: 1.55rem; margin: 0 0 6px; font-weight: 600; }
     .header p { margin: 0; font-size: .95rem; opacity: .9; }
-
     .card { background: var(--card); border-radius: 14px; box-shadow: 0 8px 18px rgba(15, 23, 42, .08); padding: 14px; margin-top: 14px; }
     .field { margin-bottom: 12px; }
     label.field-label { display: block; font-weight: 600; margin-bottom: 8px; }
-    input[type="text"], select { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 16px; }
-
+    input[type="text"] { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 16px; }
     .question { margin: 12px 0; }
-    .question .qtext { font-weight: 500; margin-bottom: 8px; }
-    .scale { display: flex; gap: 6px; }
+    .question .qtext { font-weight: 600; margin-bottom: 8px; }
+    .scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .scale input { display: none; }
-    .scale label { flex: 1; text-align: center; padding: 10px 8px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #0f172a; font-size: 15px; }
-    .scale label small { display: block; color: var(--muted); }
+    .scale label { text-align: center; padding: 10px 8px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #0f172a; font-size: 14px; }
+    .scale label small { display: block; color: var(--muted); font-size: 11px; }
     .scale input:checked + label { background: var(--primary); color: #fff; border-color: var(--primary); }
-
     .legend { display: flex; justify-content: space-between; gap: 6px; margin-top: 6px; color: var(--muted); font-size: 13px; }
     .actions { display: flex; gap: 8px; }
     button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; }
     button.primary { background: var(--primary); color: #fff; }
     button.secondary { background: #e2e8f0; color: #0f172a; }
     .error { color: var(--danger); font-size: 14px; margin-top: 8px; display: none; }
-
     .result h2 { margin: 0 0 6px; font-size: 1.25rem; }
     .result p { margin: 6px 0; color: var(--muted); }
     .stack { display: flex; flex-direction: column; gap: 14px; }
     .chart-box { min-height: 320px; padding: 8px; border: 1px dashed #d1d5db; border-radius: 12px; position: relative; }
-
     .save-actions { display: flex; gap: 8px; position: absolute; right: 8px; top: 8px; }
     .save-actions button { flex: unset; padding: 8px 10px; font-size: 14px; border-radius: 8px; }
-
     .badge { display: inline-block; padding: 6px 10px; border-radius: 999px; background: #e8efff; color: #0B4EDB; font-weight: 600; font-size: 14px; }
     .dim-item { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px; }
     .dim-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -56,37 +49,40 @@
     .chip.low { background: #fee2e2; color: #b91c1c; }
     .chip.mid { background: #fff7ed; color: #b45309; }
     .chip.high { background: #dcfce7; color: #166534; }
-
     .bar { height: 10px; background: var(--bar-bg); border-radius: 999px; overflow: hidden; margin: 8px 0; }
     .bar .fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--highlight)); width: 0%; border-radius: 999px; }
-
     .advice h4 { margin: 8px 0 6px; font-size: .95rem; color: var(--text); }
     .advice ul { margin: 6px 0 10px 18px; padding: 0; }
     .advice li { margin: 4px 0; color: #0f172a; }
+    .rubric-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
       <h1>แบบประเมิน Productivity – JMAC</h1>
-      <p>กรอกคะแนน 1–5 (1 = น้อยสุด, 5 = มากสุด) ระบบจะแปลงผลเป็น 0–100 และแสดงกราฟ Radar พร้อมคำแนะนำตามมิติ</p>
+      <p>อีเมลปลายทางถูกกำหนดล่วงหน้า ผู้ทำแบบทดสอบกรอกเฉพาะ "บริษัท" และ "ตำแหน่งงาน"</p>
     </div>
 
     <div class="card" id="formCard">
       <div class="field">
-        <label class="field-label" for="fullName">ชื่อ–สกุล</label>
-        <input type="text" id="fullName" placeholder="เช่น JMAC Thakrit" required>
+        <label class="field-label" for="company">บริษัท</label>
+        <input type="text" id="company" placeholder="เช่น JMAC (Thailand) Co., Ltd." required>
+      </div>
+      <div class="field">
+        <label class="field-label" for="jobTitle">ตำแหน่งงาน</label>
+        <input type="text" id="jobTitle" placeholder="เช่น Industrial Engineer" required>
       </div>
 
       <div id="questions"></div>
 
       <div class="legend">
-        <span>1 น้อย</span>
-        <span>5 มาก</span>
+        <span></span>
+        <span></span>
       </div>
 
-      <div class="error" id="errorBox">กรุณากรอกชื่อและเลือกคะแนนให้ครบทุกข้อ</div>
-
+      <div class="error" id="errorBox">กรุณากรอกบริษัท, ตำแหน่งงาน และเลือกคะแนนให้ครบทุกข้อ</div>
+      <div class="rubric-note">  <code></code> </div>
       <div class="actions" style="margin-top: 12px;">
         <button class="secondary" type="button" id="resetBtn">รีเซ็ต</button>
         <button class="primary" type="button" id="submitBtn">ดูผลคะแนน</button>
@@ -113,58 +109,39 @@
   </div>
 
 <script>
+const TO_EMAIL = 'your.destination@email.com'; // ★ กำหนดปลายทางอีเมลที่นี่
+
 const DIMENSIONS = [
-  { key: 'time', name: 'การจัดการเวลา' },
-  { key: 'focus', name: 'โฟกัสและการลงมือทำ' },
-  { key: 'plan', name: 'การวางแผนและการจัดลำดับ' },
-  { key: 'collab', name: 'การทำงานร่วมกัน' },
-  { key: 'quality', name: 'คุณภาพและความน่าเชื่อถือ' },
-  { key: 'learn', name: 'การเรียนรู้และการปรับปรุง' },
+  { key: 'time', name: 'หมวดที่ 1: การจัดการเป้าหมายและผลลัพธ์ด้าน Productivity' },
+  { key: 'focus', name: 'หมวดที่ 2: การสำรวจความสูญเปล่าในกระบวนการ' },
+  { key: 'plan', name: 'หมวดที่ 3: เครื่องจักร & ความพร้อมการผลิต (Equipment & Stability)' },
+  { key: 'collab',name: 'หมวดที่ 4: คน & ความสามารถ (People & Capability)' },
+  { key: 'quality',name:'หมวด 5: การปรับปรุง & ความยั่งยืน (Improvement & Sustainability)' }
 ];
-
 const QUESTIONS = [
-  { id: 'q1', dim: 'time', text: 'ฉันวางแผนวันและทำตามแผนโดยสม่ำเสมอ' },
-  { id: 'q2', dim: 'time', text: 'ฉันส่งงานตรงเวลาโดยไม่เร่งรีบช่วงท้าย' },
-  { id: 'q3', dim: 'focus', text: 'ฉันทำงานโดยลดการสลับบริบท/สลับงาน' },
-  { id: 'q4', dim: 'focus', text: 'ฉันทำงานให้เสร็จเป็นชิ้นก่อนเริ่มงานใหม่' },
-  { id: 'q5', dim: 'plan', text: 'ฉันแยกงานตามลำดับความสำคัญอย่างชัดเจน' },
-  { id: 'q6', dim: 'plan', text: 'ฉันคาดการณ์อุปสรรคและเตรียมรับมือไว้ล่วงหน้า' },
-  { id: 'q7', dim: 'collab', text: 'ฉันสื่อสารความคืบหน้าและความเสี่ยงได้ชัดเจน' },
-  { id: 'q8', dim: 'collab', text: 'ฉันช่วยทีมโดยไม่กระทบการส่งมอบของตนเอง' },
-  { id: 'q9', dim: 'quality', text: 'ผลงานของฉันผ่านมาตรฐานตั้งแต่ครั้งแรก' },
-  { id: 'q10', dim: 'quality', text: 'ฉันแก้ปัญหาที่รากเหง้าเพื่อลดเหตุซ้ำ' },
-  { id: 'q11', dim: 'learn', text: 'ฉันเรียนรู้และใช้วิธี/เครื่องมือใหม่อย่างสม่ำเสมอ' },
-  { id: 'q12', dim: 'learn', text: 'ฉันทบทวนผลลัพธ์และปรับปรุงกระบวนการ' },
+  { id: 'q1', dim: 'time', text: '1. บริษัทมีเป้าหมายด้าน Productivity/Efficiency ที่ชัดเจนและสื่อสารถึงหน้างาน' },
+  { id: 'q2', dim: 'time', text: '2. เป้าหมาย Productivity/Efficiency ถูกแยกย่อยจากโรงงาน → แผนก → หน้างาน' },
+  { id: 'q3', dim: 'focus', text: '3. มีมาตรฐานการทำงาน (Standard Work) ที่ชัดเจนและนำไปใช้งานจริง' },
+  { id: 'q4', dim: 'focus', text: '4. สามารถวัดผลความสูญเปล่าหลัก (ของเสีย/ความผิดพลาด/การรอคอย ฯลฯ)' },
+  { id: 'q5', dim: 'plan', text: '5. เครื่องจักร/อุปกรณ์หลักทำงานต่อเนื่อง ไม่มีการหยุดบ่อย' },
+  { id: 'q6', dim: 'plan', text: '6. วิเคราะห์สาเหตุ Breakdown และ Minor Stop อย่างเป็นระบบ' },
+  { id: 'q7', dim: 'collab', text: '7. พัฒนาทักษะที่จำเป็นต่อ Productivity/Efficiency เป็นระบบ' },
+  { id: 'q8', dim: 'collab', text: '8. ทีมเวิร์กและการสื่อสารระหว่างหน่วยงานสนับสนุนการผลิต' },
+  { id: 'q9', dim: 'quality',text: '9. ระบบ/เวทีเสนอแนวคิดปรับปรุงจากหน้างาน' },
+  { id: 'q10',dim: 'quality',text: '10. ผู้บริหารมีส่วนร่วมและสนับสนุนการปรับปรุงต่อเนื่อง' }
 ];
-
-const ADVICE = {
-  time: { low: ['ใช้ Timeboxing/Pomodoro (25–5) เพื่อกำกับช่วงโฟกัส','ปักหมุดงานสำคัญลง Calendar และตั้ง Buffer เวลาส่งงาน','ทำ To‑Do รายวันและทบทวนทุกเช้า/เย็น'],
-          mid: ['ทบทวนแผนรายสัปดาห์และปรับตามพลังงานช่วงเช้า/บ่าย','ตัดสิ่งรบกวน (แจ้งเตือน/แชท) ในช่วงบล็อกงานสำคัญ','ใช้เทมเพลต Time‑Blocking สำหรับงานซ้ำ'],
-          high:['แชร์เทมเพลตการวางแผนให้ทีมใช้งานร่วมกัน','ปรับปรุงการคาดการณ์ระยะเวลางานให้แม่นยำขึ้น','Mentor เพื่อนร่วมทีมเรื่องการจัดการเวลา'] },
-  focus:{ low: ['ตั้ง WIP Limit: ทำทีละงาน ลดการสลับไปมา','ปิดแจ้งเตือนที่ไม่จำเป็นในช่วงทำงานโฟกัส','กำหนด Ritual ก่อนเริ่มงาน (เช็คงาน, เตรียมเครื่องมือ)'],
-          mid: ['Batch งานที่คล้ายกันให้ทำต่อเนื่อง','กำหนด Definition of Done ชัดเจนทุกงาน','ทำ Daily Startup/Shutdown 5 นาที'],
-          high:['Automate งานรูทีนเพื่อลดภาระซ้ำ','Document Workflow เพื่อให้ส่งมอบต่อได้ลื่นไหล','แบ่งปันแนวทาง Single‑Tasking ให้ทีม'] },
-  plan:{ low: ['ใช้งาน Eisenhower Matrix (สำคัญ/ด่วน) จัดลำดับงาน','แตกงานเป็น Task ย่อยพร้อม Acceptance Criteria','กำหนดผู้รับผิดชอบและเส้นตายให้ชัด'],
-         mid: ['วางแผนเป็นสัปดาห์แบบ Sprint และ Groom Backlog','ทำ Risk Checklist สำหรับงานสำคัญ','ทบทวนลำดับงานทุก 2–3 วัน'],
-         high:['ทำ Roadmap รายเดือนและบันทึก Risk Register','เชื่อมแผนกับเป้าหมายหน่วยงาน (OKRs)','โค้ชทีมเรื่อง Prioritization'] },
-  collab:{ low: ['ตั้งจังหวะ Update ความคืบหน้า (เช่น ทุกวัน/สัปดาห์)','ใช้ผังการสื่อสาร: ใคร/เมื่อไร/ช่องทางไหน','ระบุ Owner และ Expectation ให้ชัด'],
-           mid: ['ประชุมแบบย่อยและตรงประเด็น พร้อม Agenda ล่วงหน้า','สนับสนุนการสื่อสารแบบ Async‑first ลดประชุมยาว','สรุป Action Items หลังประชุมทุกครั้ง'],
-           high:['จัดทำ Communication Playbook ร่วมกับทีม','ตั้งข้อตกลงข้ามทีม (SLA/Working Agreement)','เป็น Facilitator ในประเด็นข้ามสายงาน'] },
-  quality:{ low: ['ใช้ Checklist คุณภาพก่อนส่ง','ทำ Peer Review/Pair Work สำหรับงานเสี่ยงสูง','แก้ปัญหาด้วย 5‑Why หา Root‑Cause'],
-           mid: ['กำหนด Quality Gates (เช่น Test/Review/Sign‑off)','ติดตามตัวชี้วัด Defect/Rework Rate','ทำ Post‑Mortem เมื่อเกิดข้อผิดพลาด'],
-           high:['ออกแบบให้ป้องกันความผิดพลาดตั้งแต่ต้น (Prevention by Design)','เพิ่ม Test Automation/Template คุณภาพ','แชร์ Best Practices ให้ทั้งทีม'] },
-  learn:{ low: ['จองเวลาศึกษา 30–60 นาที/สัปดาห์อย่างสม่ำเสมอ','ทำ Retrospective สั้น ๆ 15 นาทีต่อสัปดาห์','เลือกทักษะเดียวที่สำคัญและฝึกให้ต่อเนื่อง'],
-          mid: ['ทำทดลองเล็ก ๆ (Micro‑experiment) และบันทึกผล','สรุปบทเรียน/โน้ต แชร์ให้ทีมอ่าน','วางแผน Upskill รายไตรมาส'],
-          high:['ตั้ง Community of Practice ภายในทีม','สอน/เวิร์กช็อปให้เพื่อนร่วมงาน','ตั้งเป้าหมาย Stretch เพื่อยกระดับงาน'] }
+const RUBRICS = {
+  q1:  { labels: ['ไม่มี','มีแต่ไม่ครบ','มีครบ แต่ไม่มีแผน ','มีเป้าหมายและแผน แต่คนทำไม่ชัดเจน','มีเป้าหมาย, แผนงานและมีคนทำครบถ้วน'], map: [0,25,50,75,100] },
+  q2:  { labels: ['ไม่มีการแยกย่อย','แยกย่อยเป้าหมาย แต่ไม่ถึงระดับหน้างาน','แยกย่อยถึงหน้างานแต่ไม่ได้กำหนดคนทำ','แยกย่อยถึงหน้างาน แต่ทับซ้อน Workload','แยกย่อยถึงหน้างาน พร้อมพิจารณา Priority & Workload'], map: [0,25,50,75,100] },
+  q3:  { labels: ['ไม่มี/อาศัยประสบการณ์','มีวิธีทำงานแต่ไม่เป็นเอกสาร','มีเอกสารแต่ไม่ชัดเจน','มีมาตรฐานชัดเจนแต่ไม่บังคับใช้','ปฏิบัติตามมาตรฐานและป้องกันการหลุด'], map: [0,25,50,75,100] },
+  q4:  { labels: ['ไม่วัด','รู้ว่ามีแต่ไม่ระบุชนิด','ระบุชนิดแต่ไม่บอกปริมาณ','ระบุปริมาณแต่ไม่วิเคราะห์','มีแนวโน้มและป้องกันก่อนกระทบเป้า'], map: [0,20,50,80,100] },
+  q5:  { labels: ['หยุดบ่อยมาก','หยุดค่อนข้างบ่อย','หยุดบางครั้งและกู้คืนช้า','หยุดน้อย','หยุดบ้างระดับยอมรับ'], map: [0,30,55,80,100] },
+  q6:  { labels: ['ซ่อมอย่างเดียว','บันทึกแต่ไม่วิเคราะห์','วิเคราะห์แบบ Jump-to-Solution','วิเคราะห์ถูกแต่ไม่มี PDCA','วิเคราะห์ถูกและมี PDCA'], map: [0,25,50,75,100] },
+  q7:  { labels: ['พัฒนาเฉพาะกฎหมาย','พัฒนาไม่สอดคล้อง Requirement','พัฒนาตาม Requirement แต่ไม่ประเมินผล','ประเมินผลแต่ไม่วางแผนระยะยาว','มี Roadmap การพัฒนา'], map: [0,25,50,75,100] },
+  q8:  { labels: ['ไม่ประชุม/ไม่สื่อสาร','ประชุมแต่ไม่แลกเปลี่ยน','แลกเปลี่ยนแต่ไม่ตัดสินใจ/Action','มี Action แต่ไม่มี Feedback Loop','ประชุมแลกเปลี่ยน+ติดตามผลจากหน้างาน'], map: [0,25,50,75,100] },
+  q9:  { labels: ['ไม่มีเวทีเสนอ','มีเวทีแต่ไม่มีผู้เสนอ','มีผู้เสนอแต่ไม่ทำให้เกิดจริง','ทำให้เกิดจริงแต่ยังไม่ระดับองค์กร','ระดับองค์กรที่สนับสนุนให้เกิดจริง'], map: [0,25,50,75,100] },
+  q10: { labels: ['ไม่สนับสนุน','สนับสนุนบางโอกาส','สนับสนุนต่อเนื่องแต่ไม่ให้คำแนะนำ','สนับสนุน+คำแนะนำแต่ไม่ร่วม','สนับสนุน+ร่วมติดตามผล'], map: [0,25,50,75,100] }
 };
-
-const SCALE_LABELS = [
-  { v: 1, label: '1', hint: 'น้อย' },
-  { v: 2, label: '2', hint: '' },
-  { v: 3, label: '3', hint: 'ปานกลาง' },
-  { v: 4, label: '4', hint: '' },
-  { v: 5, label: '5', hint: 'มาก' },
-];
 
 function renderQuestions() {
   const wrap = document.getElementById('questions');
@@ -175,9 +152,11 @@ function renderQuestions() {
     dim.items.forEach(q => {
       const qDiv = document.createElement('div'); qDiv.className = 'question'; qDiv.innerHTML = `<div class=\"qtext\">${q.text}</div>`;
       const scaleDiv = document.createElement('div'); scaleDiv.className = 'scale';
-      SCALE_LABELS.forEach(s => {
-        const input = document.createElement('input'); input.type = 'radio'; input.id = `${q.id}_${s.v}`; input.name = q.id; input.value = s.v; scaleDiv.appendChild(input);
-        const label = document.createElement('label'); label.setAttribute('for', `${q.id}_${s.v}`); label.innerHTML = `${s.label}${s.hint ? `<small>${s.hint}</small>` : ''}`; scaleDiv.appendChild(label);
+      const rubric = RUBRICS[q.id] || { labels: ['1','2','3','4','5'], map: [0,25,50,75,100] };
+      rubric.labels.forEach((lbl, idx) => {
+        const value = idx + 1;
+        const input = document.createElement('input'); input.type = 'radio'; input.id = `${q.id}_${value}`; input.name = q.id; input.value = value; scaleDiv.appendChild(input);
+        const label = document.createElement('label'); label.setAttribute('for', `${q.id}_${value}`); label.innerHTML = `${value}<small>${lbl}</small>`; scaleDiv.appendChild(label);
       });
       qDiv.appendChild(scaleDiv); wrap.appendChild(qDiv);
     });
@@ -185,22 +164,54 @@ function renderQuestions() {
 }
 
 function validateForm() {
-  const name = document.getElementById('fullName').value.trim(); if (!name) return false;
+  const company = document.getElementById('company').value.trim();
+  const jobTitle = document.getElementById('jobTitle').value.trim();
+  if (!company || !jobTitle) return false;
   for (const q of QUESTIONS) { const checked = document.querySelector(`input[name=\"${q.id}\"]:checked`); if (!checked) return false; }
   return true;
 }
 
-function scoreToPercent(avg15) { return ((avg15 - 1) / 4) * 100; }
 function band(score) { if (score < 60) return 'low'; if (score < 80) return 'mid'; return 'high'; }
 function computeScores() {
-  const dimScores = {}; DIMENSIONS.forEach(d => dimScores[d.key] = []);
-  QUESTIONS.forEach(q => { const v = parseInt(document.querySelector(`input[name=\"${q.id}\"]:checked`).value, 10); dimScores[q.dim].push(v); });
-  const dimPercent = DIMENSIONS.map(d => { const avg = dimScores[d.key].reduce((a,b)=>a+b,0) / dimScores[d.key].length; const pct = Math.round(scoreToPercent(avg)); return { key: d.key, name: d.name, avg15: avg, pct, band: band(pct) }; });
+  const dimScoresPct = {}; DIMENSIONS.forEach(d => dimScoresPct[d.key] = []);
+  QUESTIONS.forEach(q => {
+    const sel = document.querySelector(`input[name=\"${q.id}\"]:checked`);
+    const value = parseInt(sel.value, 10);
+    const rubric = RUBRICS[q.id];
+    const pct = rubric ? (rubric.map[value-1] ?? 0) : (value-1) * 25;
+    dimScoresPct[q.dim].push(pct);
+  });
+  const dimPercent = DIMENSIONS.map(d => {
+    const arr = dimScoresPct[d.key]; const avgPct = Math.round(arr.reduce((a,b)=>a+b,0) / arr.length);
+    return { key: d.key, name: d.name, pct: avgPct, band: band(avgPct) };
+  });
   const overall = Math.round(dimPercent.reduce((a,b)=>a+b.pct,0) / dimPercent.length);
   return { dimPercent, overall };
 }
-function explainOverall(score) { if (score < 60) return 'ภาพรวมอยู่ในระดับควรพัฒนา: โฟกัสปรับนิสัยการทำงานรายวันและตั้งเป้าหมายย่อย'; if (score < 80) return 'ภาพรวมระดับดี: สม่ำเสมอพอสมควร เลือก 1–2 มิติที่ต่ำสุดแล้วลงมือยกระดับ'; return 'ภาพรวมโดดเด่น: รักษามาตรฐานต่อเนื่อง และแชร์แนวทางให้ทีม'; }
-function adviceList(key, score) { const b = band(score); const items = (ADVICE[key] && ADVICE[key][b]) ? ADVICE[key][b] : []; const title = (b==='low')?'คำแนะนำเร่งด่วน':(b==='mid'?'คำแนะนำเพื่อยกระดับ':'คำแนะนำขั้นสูง'); const wrap = document.createElement('div'); wrap.className = 'advice'; const h4 = document.createElement('h4'); h4.textContent = title; wrap.appendChild(h4); const ul = document.createElement('ul'); items.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }); wrap.appendChild(ul); return wrap; }
+
+function explainOverall(score) {
+  if (score < 60) return 'ภาพรวมควรพัฒนา: โฟกัสปรับพื้นฐานและตั้งเกณฑ์ชัดเจน';
+  if (score < 80) return 'ภาพรวมระดับดี: ดำเนินต่อเนื่อง เลือกประเด็นถัดไปเพื่อยกระดับ';
+  return 'ภาพรวมโดดเด่น: รักษามาตรฐานและขยายผลสู่ระบบองค์กร';
+}
+
+function adviceList(key, score) {
+  const b = band(score);
+  const items = (ADVICE[key] && ADVICE[key][b]) ? ADVICE[key][b] : [];
+  const title = (b==='low')?'คำแนะนำเร่งด่วน':(b==='mid'?'คำแนะนำเพื่อยกระดับ':'คำแนะนำขั้นสูง');
+  const wrap = document.createElement('div'); wrap.className = 'advice';
+  const h4 = document.createElement('h4'); h4.textContent = title; wrap.appendChild(h4);
+  const ul = document.createElement('ul'); items.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }); wrap.appendChild(ul);
+  return wrap;
+}
+
+const ADVICE = {
+  time:   { low: ['ปรับเป้าหมายให้วัดผลได้และชัดเจน','ทวนเป้าเป็นรายสัปดาห์','สื่อสารเป้าลงหน้างาน'], mid: ['แตกเป้าเป็น KPIs และ Leader Standard Work'], high: ['เชื่อมเป้ากับ OKRs และทบทวนผลเชิงกลยุทธ์'] },
+  focus:  { low: ['นิยามความสูญเปล่าและวิธีวัดร่วมกันในทีม'], mid: ['ติดตามตัวชี้วัดความสูญเปล่าอย่างสม่ำเสมอ'], high: ['วิเคราะห์เชิงลึก หา root cause และปิดประเด็น'] },
+  plan:   { low: ['ตั้งตาราง PM/TPM พื้นฐาน'], mid: ['ลด Minor Stop ด้วยมาตรการเฉพาะจุด'], high: ['เชื่อมผลวิเคราะห์สู่การออกแบบป้องกัน'] },
+  collab: { low: ['กำหนด Cadence การสื่อสาร'], mid: ['ปรับปรุง Workflow ข้ามหน่วยงาน'], high: ['สร้าง Playbook ร่วมและ SLA'] },
+  quality:{ low: ['ตั้งเวทีข้อเสนอปรับปรุง'], mid: ['คัดเลือกและทดลองแนวคิด'], high: ['สถาปนากระบวนการ CI ต่อเนื่อง'] }
+};
 
 let chart;
 function renderChart(dimPercent) {
@@ -212,24 +223,22 @@ function renderChart(dimPercent) {
   });
 }
 
-// Save long PNG
 async function saveLongPNG() {
-  const name = (document.getElementById('fullName').value.trim() || 'Anonymous');
+  const company = (document.getElementById('company').value.trim() || 'Company');
+  const jobTitle = (document.getElementById('jobTitle').value.trim() || 'Job');
   const element = document.getElementById('captureArea');
   const canvas = await html2canvas(element, { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: document.documentElement.scrollWidth });
   const dataURL = canvas.toDataURL('image/png');
-  const link = document.createElement('a');
-  link.href = dataURL;
-  link.download = `Productivity_Result_${name}.png`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  const link = document.createElement('a'); link.href = dataURL; link.download = `Productivity_Result_${company}_${jobTitle}.png`; document.body.appendChild(link); link.click(); document.body.removeChild(link);
 }
 
 function showResult() {
-  const name = document.getElementById('fullName').value.trim(); const { dimPercent, overall } = computeScores();
+  const company = document.getElementById('company').value.trim();
+  const jobTitle = document.getElementById('jobTitle').value.trim();
+  const { dimPercent, overall } = computeScores();
+
   document.getElementById('resultCard').style.display = 'block';
-  document.getElementById('resultTitle').textContent = `ผลคะแนนของ ${name}`;
+  document.getElementById('resultTitle').textContent = `ผลคะแนน – ${company} (${jobTitle})`;
   document.getElementById('overallBadge').textContent = `รวม: ${overall}`;
   document.getElementById('resultDesc').textContent = explainOverall(overall);
 
@@ -245,16 +254,49 @@ function showResult() {
     container.appendChild(adviceList(d.key, d.pct)); list.appendChild(container);
   });
   renderChart(dimPercent);
+
+  // ส่งอีเมลอัตโนมัติไปยังปลายทางที่กำหนด
+  sendEmailResult(company, jobTitle, overall, dimPercent, TO_EMAIL);
+
   document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 document.getElementById('submitBtn').addEventListener('click', () => { const ok = validateForm(); const err = document.getElementById('errorBox'); if (!ok) { err.style.display = 'block'; return; } err.style.display = 'none'; showResult(); });
 
-document.getElementById('resetBtn').addEventListener('click', () => { document.getElementById('fullName').value = ''; QUESTIONS.forEach(q => { document.querySelectorAll(`input[name=\"${q.id}\"]`).forEach(i => i.checked = false); }); document.getElementById('resultCard').style.display = 'none'; document.getElementById('errorBox').style.display = 'none'; window.scrollTo({ top: 0, behavior: 'smooth' }); });
+document.getElementById('resetBtn').addEventListener('click', () => { document.getElementById('company').value = ''; document.getElementById('jobTitle').value=''; QUESTIONS.forEach(q => { document.querySelectorAll(`input[name=\"${q.id}\"]`).forEach(i => i.checked = false); }); document.getElementById('resultCard').style.display = 'none'; document.getElementById('errorBox').style.display = 'none'; window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
 document.addEventListener('click', (e) => { if (e.target && e.target.id === 'savePngLongBtn') { saveLongPNG(); } });
 
 renderQuestions();
+</script>
+
+<!-- EmailJS SDK & send function -->
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+<script>
+(function(){
+  // ★ ใช้ Public Key ที่คุณให้มา
+  emailjs.init('mrwXOz-incpbWPG8f');
+})();
+
+async function sendEmailResult(company, jobTitle, overall, dimPercent, toEmail){
+  const lines = dimPercent.map(d => `• ${d.name}: ${d.pct}`).join('\n');
+  const text = `บริษัท: ${company}\nตำแหน่งงาน: ${jobTitle}\nคะแนนรวม: ${overall}\nรายละเอียดรายมิติ:\n${lines}\nเวลา: ${new Date().toISOString()}`;
+  const params = {
+    to_email: toEmail,
+    to_name: 'Assessment Receiver',
+    message: text,
+    overall: overall.toString(),
+    company,
+    jobTitle
+  };
+  try{
+    // ★ ใช้ Service ID และ Template ID ที่คุณให้มา
+    const res = await emailjs.send('service_hyihfkd','template_ge8af7o', params);
+    console.log('Email sent:', res.status, res.text);
+  }catch(err){
+    console.error('Email send error:', err);
+  }
+}
 </script>
 </body>
 </html>
